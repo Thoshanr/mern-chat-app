@@ -1,10 +1,11 @@
-import { timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import jwt from 'jsonwebtoken';
 
 const failedAttempts = new Map();
 const MAX_ATTEMPTS = 5;
 const LOCK_TIME_MS = 10 * 60 * 1000;
+const usedAdminDownloadTokens = new Set();
 
 export const unlockAdminDownload = (req, res) => {
   const address = req.ip || 'unknown';
@@ -30,7 +31,7 @@ export const unlockAdminDownload = (req, res) => {
   }
 
   failedAttempts.delete(address);
-  const accessToken = jwt.sign({ purpose: 'admin-download' }, process.env.JWT_SECRET, { expiresIn: '5m' });
+  const accessToken = jwt.sign({ purpose: 'admin-download', jti: randomUUID() }, process.env.JWT_SECRET, { expiresIn: '5m' });
   res.cookie('adminDownloadAccess', accessToken, {
     httpOnly: true,
     sameSite: 'strict',
@@ -45,6 +46,10 @@ export const downloadAdminApk = async (req, res) => {
   try {
     const decoded = jwt.verify(req.cookies?.adminDownloadAccess || '', process.env.JWT_SECRET);
     if (decoded.purpose !== 'admin-download') return res.status(403).json({ error: 'Admin access required.' });
+    if (!decoded.jti || usedAdminDownloadTokens.has(decoded.jti)) {
+      return res.status(403).json({ error: 'This verification was already used. Verify your password again for another download.' });
+    }
+    usedAdminDownloadTokens.add(decoded.jti);
   } catch {
     return res.status(403).json({ error: 'Admin access expired. Unlock again to download the APK.' });
   }
@@ -64,6 +69,8 @@ export const downloadAdminApk = async (req, res) => {
       'Content-Disposition': 'attachment; filename="Shrine-Tech.apk"',
       'X-Content-Type-Options': 'nosniff',
     });
+    const contentLength = upstream.headers.get('content-length');
+    if (contentLength) res.set('Content-Length', contentLength);
     return Readable.fromWeb(upstream.body).pipe(res);
   } catch (error) {
     console.error('Could not fetch the private admin APK:', error.message);

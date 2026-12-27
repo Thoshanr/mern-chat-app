@@ -17,7 +17,7 @@ export const unlockAdminDownload = (req, res) => {
   const suppliedPassword = String(req.body?.password || '');
   const expected = Buffer.from(expectedPassword);
   const supplied = Buffer.from(suppliedPassword);
-  if (expected.length < 20) {
+  if (expected.length < 10) {
     return res.status(503).json({ error: 'Admin download access has not been configured on the server.' });
   }
   if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {

@@ -9,7 +9,7 @@ const SignUp = () => {
   const { loading, signup } = useSignup();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  useEffect(() => { document.body.dataset.theme = localStorage.getItem('chat-theme') || 'dark'; }, []);
+  useEffect(() => { document.body.dataset.theme = 'dark'; }, []);
   const update = (key) => (event) => setInputs((previous) => ({ ...previous, [key]: event.target.value }));
   const handleSubmit = async (event) => { event.preventDefault(); await signup(inputs); };
 

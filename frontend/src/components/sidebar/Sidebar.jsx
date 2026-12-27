@@ -20,18 +20,16 @@ const receivedColors = [
 
 const Sidebar = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('chat-theme') || 'dark');
+  const [theme, setTheme] = useState('dark');
   const [sentColor, setSentColor] = useState(() => localStorage.getItem('chat-sent-color') || sentColors[0].value);
   const [receivedColor, setReceivedColor] = useState(() => localStorage.getItem('chat-received-color') || receivedColors[0].value);
   const [adminPassword, setAdminPassword] = useState('');
   const [adminPasswordOpen, setAdminPasswordOpen] = useState(false);
   const [adminBusy, setAdminBusy] = useState(false);
   const adminTapCount = useRef(0);
-  const adminTapTimer = useRef(null);
+  const adminPromptShown = useRef(false);
   const settingsPanelRef = useRef(null);
   const settingsTriggerRef = useRef(null);
-
-  useEffect(() => () => window.clearTimeout(adminTapTimer.current), []);
 
   useEffect(() => {
     if (!settingsOpen) return undefined;
@@ -58,12 +56,11 @@ const Sidebar = () => {
   }, [theme, sentColor, receivedColor]);
 
   const handleAdminTap = () => {
+    if (adminPromptShown.current) return;
     adminTapCount.current += 1;
-    window.clearTimeout(adminTapTimer.current);
-    adminTapTimer.current = window.setTimeout(() => { adminTapCount.current = 0; }, 5000);
     if (adminTapCount.current >= 10) {
       adminTapCount.current = 0;
-      window.clearTimeout(adminTapTimer.current);
+      adminPromptShown.current = true;
       setAdminPassword('');
       setAdminPasswordOpen(true);
     }
@@ -140,9 +137,9 @@ const Sidebar = () => {
         </section>
       )}
       {adminPasswordOpen && (
-        <div className="admin-image-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAdminPasswordOpen(false); }}>
+        <div className="admin-image-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { adminPromptShown.current = false; adminTapCount.current = 0; setAdminPasswordOpen(false); } }}>
           <section className="admin-access-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-access-title">
-            <button type="button" className="admin-image-close" aria-label="Close admin prompt" onClick={() => setAdminPasswordOpen(false)}>×</button>
+            <button type="button" className="admin-image-close" aria-label="Close admin prompt" onClick={() => { adminPromptShown.current = false; adminTapCount.current = 0; setAdminPasswordOpen(false); }}>×</button>
             <div className="admin-access-symbol">⛩</div>
             <h2 id="admin-access-title">Shrine Tech Admin</h2>
             <p>Enter the private admin password to continue.</p>

@@ -9,7 +9,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const { loading, login } = useLogin();
-  useEffect(() => { document.body.dataset.theme = localStorage.getItem('chat-theme') || 'dark'; }, []);
+  useEffect(() => { document.body.dataset.theme = 'dark'; }, []);
   const handleSubmit = async (event) => { event.preventDefault(); primeChatAudio(); await login(username, password); };
 
   return (

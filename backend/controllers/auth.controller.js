@@ -7,11 +7,19 @@ import generateTokenAndSetCookie from '../utils/generateToken.js';
    try {
        const { fullName, username, password, confirmPassword, gender } = req.body;
 
+       if (!fullName?.trim() || !username?.trim() || !password || !confirmPassword || !['male', 'female'].includes(gender)) {
+         return res.status(400).json({ error: 'Please provide a name, username, password, and select a gender.' });
+       }
+       if (password.length < 6) {
+         return res.status(400).json({ error: 'Password should be at least 6 characters long.' });
+       }
+
        if(password !== confirmPassword) {
         return res.status(400).json({error:"Passwords don't match"})
        }
 
-       const user = await User.findOne({username});
+        const normalizedUsername = username.trim();
+        const user = await User.findOne({ username: normalizedUsername });
 
        if(user)  {
         return res.status(400).json({error:"Username already exits"});
@@ -21,11 +29,11 @@ import generateTokenAndSetCookie from '../utils/generateToken.js';
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
         
-        const avatarVariant = [...username].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 2 + 1;
+        const avatarVariant = [...normalizedUsername].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 2 + 1;
 
         const newUser = new User({
-          fullName,
-          username,
+          fullName: fullName.trim(),
+          username: normalizedUsername,
           password:hashedPassword,
           gender,
           profilePic: `/avatars/anime-${gender}-${avatarVariant}.svg`
@@ -51,7 +59,9 @@ import generateTokenAndSetCookie from '../utils/generateToken.js';
 
       } catch (error) {
 
-        console.log("Error in signup controller", error.message);
+        console.error("Error in signup controller:", error.message);
+        if (error?.code === 11000) return res.status(409).json({ error: 'That username is already taken. Choose another one.' });
+        if (error?.name === 'ValidationError') return res.status(400).json({ error: Object.values(error.errors).map((item) => item.message).join(' ') });
         res.status(500).json({error:"Internal Server Error"});
 
       }

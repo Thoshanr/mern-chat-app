@@ -250,7 +250,7 @@ body[data-theme="light"] .settings-panel { color: #241a3b; background: rgba(250,
 .confirm-logout:hover { transform: translateY(-2px); box-shadow: 0 0 18px rgba(251,113,133,.3); }
 .settings-panel { max-height: min(78vh, 680px); overflow-y: auto; }
 .admin-trigger { width: 100%; min-height: 38px; margin-top: 18px; border-radius: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.admin-access-dialog { position: relative; width: min(420px, 100%); padding: 33px 26px 26px; border: 1px solid rgba(103,232,249,.5); border-radius: 27px; color: #f8f4ff; background: linear-gradient(145deg, rgba(25,23,54,.98), rgba(7,20,38,.98)); box-shadow: 0 25px 90px rgba(0,0,0,.58), 0 0 45px rgba(139,92,246,.28); text-align: center; animation: shell-in .25s ease both; }
+.admin-access-dialog { position: relative; width: min(420px, 100%); padding: 44px 28px 28px; border: 1px solid rgba(103,232,249,.5); border-radius: 27px; color: #f8f4ff; background: linear-gradient(145deg, rgba(25,23,54,.98), rgba(7,20,38,.98)); box-shadow: 0 25px 90px rgba(0,0,0,.58), 0 0 45px rgba(139,92,246,.28); text-align: center; animation: shell-in .25s ease both; }
 .admin-access-dialog h2, .admin-qr-dialog h2 { margin: 0 0 8px; color: white; font-size: 21px; font-weight: 850; letter-spacing: -.02em; }
 .admin-access-dialog p, .admin-qr-message { margin: 0; color: #aeb8d1; font-size: 13px; line-height: 1.65; }
 .admin-access-symbol { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 14px; border: 1px solid rgba(103,232,249,.48); border-radius: 20px; color: #b9fbff; background: linear-gradient(140deg, rgba(139,92,246,.32), rgba(34,211,238,.14)); box-shadow: 0 0 25px rgba(103,232,249,.22); font-size: 27px; }
@@ -266,6 +266,8 @@ body[data-theme="light"] .settings-panel { color: #241a3b; background: rgba(250,
 .admin-qr-dialog img { width: min(570px, 78vw); max-height: calc(82vh - 125px); border: 1px solid rgba(255,255,255,.24); border-radius: 18px; background: white; object-fit: contain; box-shadow: 0 0 35px rgba(103,232,249,.25); }
 .admin-qr-message { max-width: 480px; margin: 18px auto 0; text-align: center; }
 .admin-image-close { position: absolute; z-index: 1; top: 18px; right: 18px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(255,255,255,.44); border-radius: 50%; color: white; background: rgba(7,12,27,.78); font-size: 24px; cursor: pointer; }
+.admin-access-dialog .admin-image-close { top: 12px; right: 12px; width: 38px; height: 38px; padding: 0; line-height: 1; font-family: Arial, sans-serif; font-size: 23px; }
+.admin-image-close:hover, .admin-image-close:focus-visible { border-color: #67e8f9; color: #a5f3fc; box-shadow: 0 0 18px rgba(103,232,249,.32); outline: none; }
 /* Shrine Tech mark uses the user's supplied torii illustration. */
 .brand-mark { overflow: hidden; flex: 0 0 auto; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }

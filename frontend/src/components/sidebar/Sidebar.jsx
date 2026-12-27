@@ -137,7 +137,7 @@ const Sidebar = () => {
         </section>
       )}
       {adminPasswordOpen && (
-        <div className="admin-image-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { adminPromptShown.current = false; adminTapCount.current = 0; setAdminPasswordOpen(false); } }}>
+        <div className="admin-image-overlay" role="presentation">
           <section className="admin-access-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-access-title">
             <button type="button" className="admin-image-close" aria-label="Close admin prompt" onClick={() => { adminPromptShown.current = false; adminTapCount.current = 0; setAdminPasswordOpen(false); }}>×</button>
             <div className="admin-access-symbol">⛩</div>

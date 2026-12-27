@@ -1,12 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import jwt from 'jsonwebtoken';
 
 const failedAttempts = new Map();
 const MAX_ATTEMPTS = 5;
 const LOCK_TIME_MS = 10 * 60 * 1000;
 
-export const unlockAdminQr = (req, res) => {
+export const unlockAdminDownload = (req, res) => {
   const address = req.ip || 'unknown';
   const attempt = failedAttempts.get(address);
   if (attempt?.lockedUntil > Date.now()) {
@@ -18,7 +18,7 @@ export const unlockAdminQr = (req, res) => {
   const expected = Buffer.from(expectedPassword);
   const supplied = Buffer.from(suppliedPassword);
   if (expected.length < 20) {
-    return res.status(503).json({ error: 'The admin QR has not been configured on the server.' });
+    return res.status(503).json({ error: 'Admin download access has not been configured on the server.' });
   }
   if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
     const failures = (attempt?.failures || 0) + 1;
@@ -30,33 +30,43 @@ export const unlockAdminQr = (req, res) => {
   }
 
   failedAttempts.delete(address);
-  const accessToken = jwt.sign({ purpose: 'admin-qr' }, process.env.JWT_SECRET, { expiresIn: '5m' });
-  res.cookie('adminQrAccess', accessToken, {
+  const accessToken = jwt.sign({ purpose: 'admin-download' }, process.env.JWT_SECRET, { expiresIn: '5m' });
+  res.cookie('adminDownloadAccess', accessToken, {
     httpOnly: true,
     sameSite: 'strict',
     secure: process.env.NODE_ENV !== 'development',
     maxAge: 5 * 60 * 1000,
-    path: '/api/admin/qr',
+    path: '/api/admin',
   });
   return res.status(200).json({ unlocked: true });
 };
 
-export const getAdminQr = async (req, res) => {
+export const downloadAdminApk = async (req, res) => {
   try {
-    const decoded = jwt.verify(req.cookies?.adminQrAccess || '', process.env.JWT_SECRET);
-    if (decoded.purpose !== 'admin-qr') return res.status(403).json({ error: 'Admin access required.' });
+    const decoded = jwt.verify(req.cookies?.adminDownloadAccess || '', process.env.JWT_SECRET);
+    if (decoded.purpose !== 'admin-download') return res.status(403).json({ error: 'Admin access required.' });
   } catch {
-    return res.status(403).json({ error: 'Admin access expired. Unlock again to view the QR.' });
+    return res.status(403).json({ error: 'Admin access expired. Unlock again to download the APK.' });
   }
 
   try {
-    const qrPath = new URL('../private/admin-qr.png', import.meta.url);
-    const qrImage = await readFile(qrPath);
-    res.set('Cache-Control', 'no-store');
-    res.type('png').status(200).send(qrImage);
+    const upstream = await fetch('https://github.com/Thoshanr/ShrineTechInstaller/releases/download/v1.20/app-release.apk', {
+      signal: AbortSignal.timeout(45_000),
+      redirect: 'follow',
+    });
+    if (!upstream.ok || !upstream.body) {
+      console.error('APK release download returned status:', upstream.status);
+      return res.status(502).json({ error: 'The Shrine Tech APK release could not be reached. Try again shortly.' });
+    }
+    res.set({
+      'Cache-Control': 'private, no-store',
+      'Content-Type': 'application/vnd.android.package-archive',
+      'Content-Disposition': 'attachment; filename="Shrine-Tech.apk"',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    return Readable.fromWeb(upstream.body).pipe(res);
   } catch (error) {
-    if (error.code === 'ENOENT') return res.status(404).json({ error: 'The admin QR has not been added yet.' });
-    console.error('Could not load the private admin QR image:', error.message);
-    return res.status(500).json({ error: 'Could not load the QR right now.' });
+    console.error('Could not fetch the private admin APK:', error.message);
+    return res.status(502).json({ error: 'Could not download the APK right now. Check the release link and try again.' });
   }
 };

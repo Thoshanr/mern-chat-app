@@ -1,8 +1,8 @@
 import express from 'express';
-import { getAdminQr, unlockAdminQr } from '../controllers/admin.controller.js';
+import { downloadAdminApk, unlockAdminDownload } from '../controllers/admin.controller.js';
 
 const router = express.Router();
-router.post('/unlock', unlockAdminQr);
-router.get('/qr', getAdminQr);
+router.post('/unlock', unlockAdminDownload);
+router.get('/apk', downloadAdminApk);
 
 export default router;

@@ -25,14 +25,28 @@ const Sidebar = () => {
   const [receivedColor, setReceivedColor] = useState(() => localStorage.getItem('chat-received-color') || receivedColors[0].value);
   const [adminPassword, setAdminPassword] = useState('');
   const [adminPasswordOpen, setAdminPasswordOpen] = useState(false);
-  const [adminQrOpen, setAdminQrOpen] = useState(false);
-  const [adminQrState, setAdminQrState] = useState('idle');
-  const [adminQrUrl, setAdminQrUrl] = useState('');
   const [adminBusy, setAdminBusy] = useState(false);
   const adminTapCount = useRef(0);
   const adminTapTimer = useRef(null);
+  const settingsPanelRef = useRef(null);
+  const settingsTriggerRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(adminTapTimer.current), []);
+
+  useEffect(() => {
+    if (!settingsOpen) return undefined;
+    const closeOnOutsidePointer = (event) => {
+      if (settingsPanelRef.current?.contains(event.target) || settingsTriggerRef.current?.contains(event.target)) return;
+      setSettingsOpen(false);
+    };
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setSettingsOpen(false); };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [settingsOpen]);
 
   useEffect(() => {
     document.body.dataset.theme = theme;
@@ -68,17 +82,21 @@ const Sidebar = () => {
       if (!response.ok) throw new Error(data.error || 'Could not verify the admin password.');
       setAdminPassword('');
       setAdminPasswordOpen(false);
-      setAdminQrOpen(true);
-      setAdminQrState('loading');
-      const qrResponse = await fetch('/api/admin/qr');
-      if (qrResponse.ok) {
-        setAdminQrUrl(URL.createObjectURL(await qrResponse.blob()));
-        setAdminQrState('available');
-      } else {
-        const qrError = await qrResponse.json();
-        setAdminQrState(qrResponse.status === 404 ? 'missing' : 'error');
-        if (qrResponse.status !== 404) toast.error(qrError.error || 'Could not load the admin QR.');
+      const apkResponse = await fetch('/api/admin/apk');
+      if (!apkResponse.ok) {
+        const apkError = await apkResponse.json();
+        throw new Error(apkError.error || 'Could not download the APK.');
       }
+      const apkBlob = await apkResponse.blob();
+      const downloadUrl = URL.createObjectURL(apkBlob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = downloadUrl;
+      downloadLink.download = 'Shrine-Tech.apk';
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+      toast.success('Shrine Tech APK download started.');
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -86,30 +104,24 @@ const Sidebar = () => {
     }
   };
 
-  const closeAdminQr = () => {
-    if (adminQrUrl) URL.revokeObjectURL(adminQrUrl);
-    setAdminQrUrl('');
-    setAdminQrOpen(false);
-  };
-
   return (
     <aside className="app-sidebar">
       <div className="brand-row">
-        <div className="brand-mark shrine-mark" aria-hidden="true">⛩</div>
+        <div className="brand-mark shrine-mark"><img src="/shrine-torii.jpg" alt="" /></div>
         <div><p className="brand-title">SHRINE <span>TECH</span></p><p className="brand-caption">Your people, in sync</p></div>
       </div>
       <SearchInput />
       <p className="section-label">Contacts</p>
       <Conversations />
       <div className="sidebar-footer">
-        <button type="button" className="settings-trigger" aria-label="Appearance settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((open) => !open)}>
+        <button ref={settingsTriggerRef} type="button" className="settings-trigger" aria-label="Appearance settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((open) => !open)}>
           <IoSettingsOutline />
         </button>
         <span className="brand-caption">Appearance</span>
         <LogoutButton />
       </div>
       {settingsOpen && (
-        <section className="settings-panel" aria-label="Appearance settings">
+        <section ref={settingsPanelRef} className="settings-panel" aria-label="Appearance settings">
           <p className="settings-title">Make it yours</p>
           <p className="settings-caption">Display</p>
           <div className="settings-options">
@@ -136,20 +148,8 @@ const Sidebar = () => {
             <p>Enter the private admin password to continue.</p>
             <form className="admin-access-form" onSubmit={unlockAdmin}>
               <input autoFocus className="admin-password-field" type="password" autoComplete="current-password" value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} placeholder="Admin password" aria-label="Admin password" />
-              <button className="auth-submit" type="submit" disabled={adminBusy || !adminPassword}>{adminBusy ? 'Checking…' : 'Unlock QR'}</button>
+              <button className={`auth-submit ${adminBusy ? 'is-loading' : ''}`} type="submit" disabled={adminBusy || !adminPassword}>{adminBusy ? <><span className="button-spinner" aria-hidden="true" /> Preparing APK…</> : 'Verify & download APK'}</button>
             </form>
-          </section>
-        </div>
-      )}
-      {adminQrOpen && (
-        <div className="admin-image-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAdminQr(); }}>
-          <section className="admin-image-dialog admin-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-qr-title">
-            <button type="button" className="admin-image-close" aria-label="Close QR popup" onClick={closeAdminQr}>×</button>
-            <h2 id="admin-qr-title">Shrine Tech • Admin QR</h2>
-            {adminQrState === 'loading' && <p className="admin-qr-message">Loading your private QR…</p>}
-            {adminQrState === 'available' && <img src={adminQrUrl} alt="Private Shrine Tech admin QR code" />}
-            {adminQrState === 'missing' && <p className="admin-qr-message">Admin access verified. The QR isn’t added yet. Send me the QR image when you’re ready, and I’ll add it privately to the app.</p>}
-            {adminQrState === 'error' && <p className="admin-qr-message">The QR couldn’t be loaded. Please unlock again in a moment.</p>}
           </section>
         </div>
       )}

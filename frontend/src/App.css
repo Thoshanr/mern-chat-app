@@ -266,6 +266,42 @@ body[data-theme="light"] .settings-panel { color: #241a3b; background: rgba(250,
 .admin-qr-dialog img { width: min(570px, 78vw); max-height: calc(82vh - 125px); border: 1px solid rgba(255,255,255,.24); border-radius: 18px; background: white; object-fit: contain; box-shadow: 0 0 35px rgba(103,232,249,.25); }
 .admin-qr-message { max-width: 480px; margin: 18px auto 0; text-align: center; }
 .admin-image-close { position: absolute; z-index: 1; top: 18px; right: 18px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(255,255,255,.44); border-radius: 50%; color: white; background: rgba(7,12,27,.78); font-size: 24px; cursor: pointer; }
+/* Shrine Tech mark uses the user's supplied torii illustration. */
+.brand-mark { overflow: hidden; flex: 0 0 auto; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.launch-mark { display: grid; width: 70px; height: 70px; place-items: center; overflow: hidden; border-radius: 20px; box-shadow: 0 0 30px rgba(255,75,58,.3); }
+.launch-mark img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Bright mode keeps all text, controls, and message states legible. */
+body[data-theme="light"] .chat-shell { color: #1b2340; border-color: rgba(93,65,190,.3); background: rgba(250,251,255,.96); box-shadow: 0 20px 65px rgba(31,36,72,.2), 0 0 30px rgba(124,58,237,.12); }
+body[data-theme="light"] .app-sidebar { background: linear-gradient(180deg, rgba(242,244,255,.98), rgba(233,239,252,.98)); border-color: rgba(65,76,120,.16); }
+body[data-theme="light"] .message-panel { background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(241,246,255,.93)); }
+body[data-theme="light"] .brand-title, body[data-theme="light"] .chat-peer-name, body[data-theme="light"] .empty-state-title, body[data-theme="light"] .settings-title { color: #201a38; }
+body[data-theme="light"] .brand-title span { color: #087f91; text-shadow: none; }
+body[data-theme="light"] .brand-caption, body[data-theme="light"] .section-label, body[data-theme="light"] .settings-caption { color: #58627c; }
+body[data-theme="light"] .contact-name { color: #242942; }
+body[data-theme="light"] .contact-row:hover { background: rgba(8,127,145,.08); border-color: rgba(8,127,145,.2); }
+body[data-theme="light"] .contact-row.is-selected { background: linear-gradient(110deg, rgba(124,58,237,.13), rgba(8,127,145,.08)); border-color: rgba(124,58,237,.32); box-shadow: inset 0 0 14px rgba(124,58,237,.05); }
+body[data-theme="light"] .chat-header { background: rgba(246,248,255,.94); border-color: rgba(65,76,120,.15); }
+body[data-theme="light"] .chat-peer-status { color: #58627c; }
+body[data-theme="light"] .chat-peer-status.online { color: #08783e; }
+body[data-theme="light"] .message-list .chat-footer { color: #5d6680; }
+body[data-theme="light"] .message-list .chat-bubble.sent { color: #fff; border-color: #6650bc; background: linear-gradient(135deg, #6d55c8, #4d52a3); }
+body[data-theme="light"] .message-list .chat-bubble.received { color: #17263a; border-color: #9acbd0; background: linear-gradient(135deg, #dff8f7, #eaf1fb); }
+body[data-theme="light"] .message-form { border-color: rgba(65,76,120,.14); }
+body[data-theme="light"] .search-field, body[data-theme="light"] .message-field { color: #172033; background: #fff; border-color: rgba(70,82,125,.26); }
+body[data-theme="light"] .search-field::placeholder, body[data-theme="light"] .message-field::placeholder { color: #68728b; }
+body[data-theme="light"] .search-field:focus, body[data-theme="light"] .message-field:focus { background: #fff; border-color: #6d55c8; box-shadow: 0 0 0 3px rgba(109,85,200,.13); }
+body[data-theme="light"] .settings-panel { color: #201a38; border-color: rgba(93,65,190,.23); background: rgba(255,255,255,.99); box-shadow: 0 18px 48px rgba(30,39,75,.2), 0 0 22px rgba(124,58,237,.08); }
+body[data-theme="light"] .theme-choice { color: #272342; border-color: rgba(93,65,190,.24); background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(8,127,145,.08)); }
+body[data-theme="light"] .theme-choice[aria-pressed="true"] { color: #fff; border-color: #6550b5; background: linear-gradient(120deg, #6d55c8, #187d91); }
+body[data-theme="light"] .swatch-button { border-color: rgba(27,35,64,.38); }
+body[data-theme="light"] .swatch-button[aria-pressed="true"] { outline-color: #272342; }
+body[data-theme="light"] .icon-button, body[data-theme="light"] .settings-trigger { color: #30255b; border-color: rgba(93,65,190,.25); background: linear-gradient(135deg, rgba(124,58,237,.14), rgba(8,127,145,.09)); }
+body[data-theme="light"] .logout-trigger { color: #a52242; border-color: rgba(165,34,66,.22); background: rgba(190,24,93,.08); }
+body[data-theme="light"] .empty-state-card { color: #515b75; }
+body[data-theme="light"] .empty-state-icon { color: #5f3eb1; border-color: rgba(124,58,237,.25); background: rgba(124,58,237,.08); }
+body[data-theme="light"] .admin-trigger { color: #fff; background: linear-gradient(120deg, #6d55c8, #187d91); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

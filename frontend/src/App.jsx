@@ -12,7 +12,7 @@ function App() {
 
   return (
     <main className="app-viewport">
-      <div className="launch-glow" aria-hidden="true"><span className="launch-ring" /><span className="launch-mark">⛩</span><span className="launch-name">SHRINE <b>TECH</b></span><span className="launch-dots"><i /><i /><i /></span></div>
+      <div className="launch-glow" aria-hidden="true"><span className="launch-ring" /><span className="launch-mark"><img src="/shrine-torii.jpg" alt="" /></span><span className="launch-name">SHRINE <b>TECH</b></span><span className="launch-dots"><i /><i /><i /></span></div>
       <Routes>
         <Route path="/" element={authUser ? <Home /> : <Navigate to="/login" />} />
         <Route path="/login" element={authUser ? <Navigate to="/" /> : <Login />} />
